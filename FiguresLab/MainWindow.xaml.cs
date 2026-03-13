@@ -1,66 +1,59 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-using FiguresLab.FactoryMethod.Creators;
+using FiguresLab.AbstractFactory.Factories;
 using FiguresLab.Models;
 
 namespace FiguresLab
 {
     public partial class MainWindow : Window
     {
-        // Текущие создатели для каждого типа фигур
-        private CircleCreator _currentCircleCreator;
-        private SquareCreator _currentSquareCreator;
-        private TriangleCreator _currentTriangleCreator;
+        // Текущая абстрактная фабрика - только одна иерархия!
+        private IFigureFactory _currentFactory;
 
         public MainWindow()
         {
             InitializeComponent();
 
-            // Инициализация с выбранным по умолчанию цветом (Красный)
-            UpdateCreators("Красный");
+            // Инициализация с выбранной по умолчанию темой (Красная)
+            UpdateFactory("Красная");
         }
 
-        // Обновление создателей при изменении цвета
-        private void UpdateCreators(string color)
+        // Обновление фабрики при изменении темы
+        private void UpdateFactory(string theme)
         {
-            switch (color)
+            switch (theme)
             {
-                case "Красный":
-                    _currentCircleCreator = new RedCircleCreator();
-                    _currentSquareCreator = new RedSquareCreator();
-                    _currentTriangleCreator = new RedTriangleCreator();
+                case "Красная":
+                    _currentFactory = new RedFactory();
                     break;
 
-                case "Синий":
-                    _currentCircleCreator = new BlueCircleCreator();
-                    _currentSquareCreator = new BlueSquareCreator();
-                    _currentTriangleCreator = new BlueTriangleCreator();
+                case "Синяя":
+                    _currentFactory = new BlueFactory();
                     break;
 
-                case "Зелёный":
-                    _currentCircleCreator = new GreenCircleCreator();
-                    _currentSquareCreator = new GreenSquareCreator();
-                    _currentTriangleCreator = new GreenTriangleCreator();
+                case "Зелёная":
+                    _currentFactory = new GreenFactory();
                     break;
             }
         }
 
         // Обработчик изменения выбора в ComboBox
-        private void ColorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void ThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (ColorComboBox.SelectedItem is ComboBoxItem selectedItem)
+            if (ThemeComboBox.SelectedItem is ComboBoxItem selectedItem)
             {
-                string color = selectedItem.Content.ToString();
-                UpdateCreators(color);
+                string theme = selectedItem.Content.ToString();
+                UpdateFactory(theme);
+
             }
         }
 
         // Добавление круга
         private void AddCircleBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (_currentCircleCreator != null)
+            if (_currentFactory != null)
             {
-                Circle circle = _currentCircleCreator.CreateCircle();
+                Circle circle = _currentFactory.CreateCircle();
                 FiguresPanel.Children.Add(circle.CreateUIElement());
             }
         }
@@ -68,9 +61,9 @@ namespace FiguresLab
         // Добавление квадрата
         private void AddSquareBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (_currentSquareCreator != null)
+            if (_currentFactory != null)
             {
-                Square square = _currentSquareCreator.CreateSquare();
+                Square square = _currentFactory.CreateSquare();
                 FiguresPanel.Children.Add(square.CreateUIElement());
             }
         }
@@ -78,9 +71,9 @@ namespace FiguresLab
         // Добавление треугольника
         private void AddTriangleBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (_currentTriangleCreator != null)
+            if (_currentFactory != null)
             {
-                Triangle triangle = _currentTriangleCreator.CreateTriangle();
+                Triangle triangle = _currentFactory.CreateTriangle();
                 FiguresPanel.Children.Add(triangle.CreateUIElement());
             }
         }
